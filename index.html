@@ -1,0 +1,971 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Photographic Memory</title>
+
+<style>
+
+:root{
+--navy:#0b1d3a;
+--navy-2:#142b55;
+--ink:#0b1220;
+--muted:#7b8aa8;
+--primary:#1e64ff;
+--card:#ffffff;
+--shadow:0 18px 45px rgba(4,10,24,0.25);
+}
+
+body{
+font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+text-align: center;
+margin:0;
+background-image:url("/home/user/Pictures/Screenshots/Screenshot from 2026-03-08 17-34-21.png");
+background-size:cover;
+background-position:center;
+min-height:100vh;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+}
+
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:linear-gradient(135deg,rgba(11,29,58,0.96),rgba(12,30,66,0.9));
+z-index:-1;
+}
+
+h1{color:#ffffff; letter-spacing:0.6px}
+
+#home,#game{
+max-width:1600px;
+margin:0 auto;
+padding:20px;
+}
+
+/* HOME INTERACTIVE */
+#home.card{
+position:relative;
+overflow:hidden;
+animation:float 6s ease-in-out infinite;
+}
+
+#home.card::after{
+content:"";
+position:absolute;
+top:-40%;
+right:-30%;
+width:260px;
+height:260px;
+background:radial-gradient(circle, rgba(20,199,255,0.25), rgba(20,199,255,0));
+filter:blur(2px);
+}
+
+@keyframes float{
+0%,100%{transform:translateY(0);}
+50%{transform:translateY(-6px);}
+}
+
+#home h1{
+background:linear-gradient(135deg,#ffffff,#b7d7ff);
+-webkit-background-clip:text;
+background-clip:text;
+color:transparent;
+}
+
+#playerName{
+transition:box-shadow 0.2s ease, transform 0.2s ease;
+}
+#playerName:focus{
+outline:none;
+transform:translateY(-1px);
+box-shadow:0 8px 16px rgba(20,150,170,0.25);
+}
+
+#startBtn{
+position:relative;
+overflow:hidden;
+}
+#startBtn::after{
+content:"";
+position:absolute;
+top:50%;
+left:50%;
+width:10px;
+height:10px;
+background:rgba(255,255,255,0.5);
+transform:translate(-50%,-50%);
+border-radius:50%;
+opacity:0;
+transition:opacity 0.2s ease, transform 0.4s ease;
+}
+#startBtn:hover::after{
+opacity:1;
+transform:translate(-50%,-50%) scale(14);
+}
+
+#game{
+display:none;
+position:relative;
+padding-right:240px;
+}
+
+#leaderboardPanel{
+display:none;
+margin-top:18px;
+color:#ffffff;
+}
+
+#leaderboardPanel table{
+max-width:2000px;
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+background:#ffffff;
+color:#0b1220;
+border-radius:12px;
+overflow:hidden;
+}
+
+#leaderboardPanel th,#leaderboardPanel td{
+border-bottom:1px solid #e6e9f0;
+padding:10px 8px;
+text-align:left;
+}
+
+#leaderboardPanel th{
+background:linear-gradient(135deg,#1e64ff,#37a2ff);
+color:white;
+}
+
+#leaderboardPanel tr:nth-child(even){
+background:#f5f7fb;
+}
+
+.leaderboard-table{
+max-width:2000px;
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+background:#ffffff;
+color:#0b1220;
+border-radius:12px;
+overflow:hidden;
+}
+
+.leaderboard-table th,.leaderboard-table td{
+border-bottom:1px solid #e6e9f0;
+padding:10px 8px;
+text-align:left;
+}
+
+.leaderboard-table th{
+background:linear-gradient(135deg,#1e64ff,#37a2ff);
+color:white;
+}
+
+.leaderboard-table tr:nth-child(even){
+background:#f5f7fb;
+}
+
+.empty-state{
+text-align:center;
+padding:14px 10px;
+color:#0b1220;
+}
+
+/* NAME INPUT */
+
+#playerName{
+width:3cm;
+height:1cm;
+text-align:center;
+border-radius:6px;
+border:1px solid #aaa;
+}
+
+/* LEVEL BUTTONS */
+
+#levels{
+display:flex;
+justify-content:center;
+gap:12px;
+margin-top:10px;
+}
+
+#levels button{
+background:skyblue;
+color:black;
+transition:transform 0.15s ease, box-shadow 0.15s ease;
+box-shadow:0 6px 14px rgba(0,0,0,0.15);
+}
+#levels button:hover{
+transform:translateY(-2px);
+box-shadow:0 10px 18px rgba(0,0,0,0.2);
+}
+#levels button.active{
+transform:translateY(-1px) scale(1.02);
+box-shadow:0 10px 18px rgba(30,100,255,0.3);
+}
+
+/* MAIN GRID */
+
+#grid{
+display:grid;
+grid-template-columns:repeat(3,140px);
+grid-gap:12px;
+justify-content:center;
+margin-top:25px;
+}
+
+.grid-cell{
+position:relative;
+width:140px;
+height:140px;
+background:linear-gradient(145deg,#1e3c72,#2a5298);
+border-radius:12px;
+cursor:pointer;
+box-shadow:0 6px 15px rgba(0,0,0,0.35);
+overflow:hidden;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.grid-cell img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+/* MARK */
+
+.mark{
+position:absolute;
+top:5px;
+right:8px;
+font-size:28px;
+font-weight:bold;
+}
+
+.correct{color:green}
+.wrong{color:red}
+
+/* SMALL IMAGES */
+
+#smallImages{
+position:fixed;
+top:20px;
+right:20px;
+width:180px;
+display:grid;
+grid-template-columns:repeat(3, 56px);
+gap:8px;
+z-index:2;
+}
+
+#smallImages img{
+width:56px;
+height:56px;
+border-radius:10px;
+cursor:pointer;
+transition:transform 0.15s ease, box-shadow 0.15s ease;
+}
+#smallImages img:hover{
+transform:scale(1.08);
+box-shadow:0 6px 12px rgba(0,0,0,0.25);
+}
+
+/* TEXT */
+
+#timer,#score,#progress{
+font-size:20px;
+margin-top:10px;
+}
+
+/* INTERACTIVE UI */
+#timer{
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:8px;
+}
+
+.timer-bar{
+width:100%;
+max-width:520px;
+height:10px;
+background:rgba(0,0,0,0.18);
+border-radius:999px;
+overflow:hidden;
+}
+
+.timer-bar .fill{
+height:100%;
+width:100%;
+background:linear-gradient(90deg,var(--primary),#14c7ff);
+transform-origin:left center;
+transition:width 0.2s linear;
+}
+
+.grid-cell{
+transition:transform 0.18s ease, box-shadow 0.18s ease;
+}
+.grid-cell:hover{
+transform:translateY(-4px) scale(1.02);
+box-shadow:0 10px 18px rgba(0,0,0,0.18);
+}
+
+.grid-cell.correct{
+animation:pop 280ms ease;
+}
+.grid-cell.wrong{
+animation:shake 220ms ease;
+}
+
+@keyframes pop{
+0%{transform:scale(1);}
+60%{transform:scale(1.08);}
+100%{transform:scale(1);}
+}
+@keyframes shake{
+0%{transform:translateX(0);}
+30%{transform:translateX(-6px);}
+60%{transform:translateX(6px);}
+100%{transform:translateX(0);}
+}
+
+.grid-cell img{
+transition:opacity 0.25s ease, transform 0.25s ease;
+}
+.grid-cell img.reveal{
+opacity:1;
+transform:scale(1);
+}
+.grid-cell img.hidden{
+opacity:0;
+transform:scale(0.85);
+}
+
+button{
+background:linear-gradient(135deg,var(--primary),#14c7ff);
+border:none;
+color:white;
+padding:12px 26px;
+font-size:16px;
+margin-top:15px;
+border-radius:8px;
+cursor:pointer;
+box-shadow:0 10px 20px rgba(20,150,170,0.25);
+transition:transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover{
+transform:translateY(-1px);
+box-shadow:0 14px 25px rgba(20,150,170,0.3);
+}
+
+.action-row{
+display:flex;
+justify-content:center;
+gap:12px;
+flex-wrap:wrap;
+margin-top:10px;
+}
+
+.card{
+background:linear-gradient(160deg,rgba(255,255,255,0.1),rgba(255,255,255,0.04));
+border-radius:22px;
+box-shadow:var(--shadow);
+padding:30px 26px;
+backdrop-filter:blur(6px);
+border:1px solid rgba(255,255,255,0.18);
+}
+
+.subtitle{
+color:#c3d0ee;
+margin:6px 0 18px;
+}
+
+.pill{
+display:inline-block;
+background:linear-gradient(120deg,#1a3a7a,#2754b3);
+color:#e7efff;
+padding:6px 12px;
+border-radius:999px;
+font-size:13px;
+margin-bottom:10px;
+}
+
+#timer,#score,#progress{
+font-weight:bold;
+color:#e7efff;
+}
+
+#home{
+color:#ffffff;
+}
+
+#levels{
+display:flex;
+justify-content:center;
+gap:14px;
+margin-top:10px;
+flex-wrap:wrap;
+}
+
+#levels button{
+width:4.5cm;
+border-radius:30px;
+background:linear-gradient(135deg,#1e64ff,#37a2ff);
+color:white;
+border:1px solid rgba(255,255,255,0.25);
+}
+
+#levels button.active{
+background:linear-gradient(135deg,#3ad6ff,#5a7bff);
+box-shadow:0 0 0 2px rgba(255,255,255,0.6) inset;
+}
+
+#startBtn{
+width:4.8cm;
+border-radius:30px;
+margin-top:18px;
+}
+
+#playerName{
+width:4.5cm;
+height:1cm;
+border-radius:30px;
+border:1px solid rgba(255,255,255,0.35);
+background:rgba(255,255,255,0.12);
+color:#ffffff;
+outline:none;
+}
+
+#playerName::placeholder{
+color:#c6d6f2;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="home" class="card">
+<h1>Photographic Memory</h1>
+<div class="subtitle">Enter your name and choose a level.</div>
+<input id="playerName" placeholder="Enter your name">
+<div id="levels">
+<button onclick="selectLevel(1)" id="levelBtn1" class="active">Level 1</button>
+<button onclick="selectLevel(2)" id="levelBtn2">Level 2</button>
+<button onclick="selectLevel(3)" id="levelBtn3">Level 3</button>
+</div>
+<button id="startBtn" onclick="startSelectedLevel()">Start</button>
+</div>
+
+<div id="game" class="card">
+<div class="pill">Level</div>
+<h1 id="levelTitle">Level 1</h1>
+<div id="timer">
+<div id="timerText">Memorize Time : 10</div>
+<div class="timer-bar"><div class="fill" id="timerFill"></div></div>
+</div>
+<div id="grid"></div>
+<div id="smallImages"></div>
+<div id="score">Score : 0</div>
+<div id="progress">Progress : 0%</div>
+<div class="action-row">
+<button onclick="finishLevel('reveal')">Reveal All Images</button>
+<button id="nextLevelBtn" onclick="goNextLevel()" style="display:none">Next Level</button>
+<button id="leaderboardBtn" onclick="showLeaderboard()" style="display:none">View Leaderboard</button>
+<button id="homeBtn" onclick="backToHome()" style="display:none">Back to Home</button>
+</div>
+
+<div id="leaderboardPanel">
+<h2>Leaderboard</h2>
+<table class="leaderboard-table">
+<thead>
+<tr>
+<th>Rank</th>
+<th>Name</th>
+<th>Score</th>
+<th>Progress %</th>
+</tr>
+</thead>
+<tbody id="board"></tbody>
+</table>
+<div class="action-row">
+<button onclick="resetLeaderboard()">Reset Leaderboard</button>
+</div>
+</div>
+</div>
+
+<div id="leaderboardOnly" class="card" style="display:none">
+<h1>Leaderboard</h1>
+<div class="subtitle">Final results after Level 3</div>
+<table class="leaderboard-table">
+<thead>
+<tr>
+<th>Rank</th>
+<th>Name</th>
+<th>Level</th>
+<th>Score</th>
+<th>Progress %</th>
+</tr>
+</thead>
+<tbody id="boardFinal"></tbody>
+</table>
+<div class="action-row">
+<button onclick="backToHome()">Back to Home</button>
+<button onclick="resetLeaderboard()">Reset Leaderboard</button>
+</div>
+</div>
+
+<script>
+
+let player=""
+let level=1
+let currentEntryId=null
+let levelCompleted=false
+const maxLevel=3
+let selectedLevel=1
+
+const baseImages=[
+"https://picsum.photos/200?random=6",
+"https://picsum.photos/200?random=64",
+"https://picsum.photos/200?random=65",
+"https://picsum.photos/200?random=66",
+"https://picsum.photos/200?random=67",
+"https://picsum.photos/200?random=681",
+"https://picsum.photos/200?random=62",
+"https://picsum.photos/200?random=63",
+"https://picsum.photos/200?random=69"
+]
+
+let images=[]
+let grid=document.getElementById("grid")
+let small=document.getElementById("smallImages")
+
+let score=0
+let selected=null
+let total=9
+let matched=Array(total).fill(false)
+
+let remainingTime=45
+let matchTimer
+const totalPossibleScore=total*maxLevel
+const levelTimes={
+1:20,
+2:40,
+3:60
+}
+
+/* START LEVEL */
+
+function selectLevel(l){
+selectedLevel=l
+document.getElementById("levelBtn1").classList.toggle("active",l===1)
+document.getElementById("levelBtn2").classList.toggle("active",l===2)
+document.getElementById("levelBtn3").classList.toggle("active",l===3)
+}
+
+function startSelectedLevel(){
+startLevel(selectedLevel)
+}
+
+function startLevel(l){
+
+player=document.getElementById("playerName").value.trim()
+if(player==""){
+player="Player"
+document.getElementById("playerName").value=player
+}
+
+level=l
+levelCompleted=false
+document.getElementById("home").style.display="none"
+document.getElementById("game").style.display="block"
+document.getElementById("levelTitle").innerText="Level "+level
+document.getElementById("nextLevelBtn").style.display="none"
+document.getElementById("leaderboardBtn").style.display="none"
+document.getElementById("homeBtn").style.display="none"
+startLeaderboardEntry()
+setupLevel()
+
+}
+
+/* LEVEL PATTERNS */
+
+function setupLevel(){
+
+if(level==1){
+
+images=[
+baseImages[0],baseImages[0],baseImages[0],
+baseImages[1],baseImages[1],baseImages[1],
+baseImages[2],baseImages[2],baseImages[2]
+]
+
+}
+
+else if(level==2){
+
+images=[
+baseImages[0],baseImages[1],baseImages[2],
+baseImages[3],baseImages[0],baseImages[4],
+baseImages[5],baseImages[6],baseImages[0]
+]
+
+}
+
+else{
+
+images=[...baseImages].sort(()=>Math.random()-0.5)
+
+}
+
+createGrid()
+
+}
+
+/* CREATE GRID */
+
+function createGrid(){
+
+grid.innerHTML=""
+small.innerHTML=""
+score=0
+matched=Array(total).fill(false)
+
+images.forEach((src,i)=>{
+
+let cell=document.createElement("div")
+cell.className="grid-cell"
+cell.dataset.src=src
+
+let img=document.createElement("img")
+img.src=src
+img.classList.add("reveal")
+
+cell.appendChild(img)
+grid.appendChild(cell)
+
+})
+
+startMemorize()
+
+}
+
+/* MEMORIZE TIMER */
+
+function startMemorize(){
+
+let memorizeTime=10
+let totalMemorize=memorizeTime
+setTimerUI("Memorize Time : "+memorizeTime, memorizeTime, totalMemorize)
+
+let timer=setInterval(()=>{
+
+memorizeTime--
+
+setTimerUI("Memorize Time : "+memorizeTime, memorizeTime, totalMemorize)
+
+if(memorizeTime==0){
+
+clearInterval(timer)
+
+document.querySelectorAll(".grid-cell img").forEach(img=>{
+img.classList.remove("reveal")
+img.classList.add("hidden")
+})
+
+showOptions()
+startMatchTimer()
+
+}
+
+},1000)
+
+}
+
+/* MATCH TIMER */
+
+function startMatchTimer(){
+
+remainingTime=levelTimes[level] || 20
+let totalMatch=remainingTime
+setTimerUI("Remaining Time : "+remainingTime, remainingTime, totalMatch)
+
+matchTimer=setInterval(()=>{
+
+remainingTime--
+
+setTimerUI("Remaining Time : "+remainingTime, remainingTime, totalMatch)
+
+if(remainingTime<=0){
+
+clearInterval(matchTimer)
+
+alert("Time Over")
+
+finishLevel("time")
+
+}
+
+},1000)
+
+}
+
+/* SIDE IMAGES */
+
+function showOptions(){
+
+let shuffled=[...images].sort(()=>0.5-Math.random())
+
+shuffled.forEach(src=>{
+
+let img=document.createElement("img")
+img.src=src
+
+img.onclick=()=>{
+
+selected=src
+
+img.style.pointerEvents="none"
+
+setTimeout(()=>{
+img.style.pointerEvents="auto"
+},2000)
+
+}
+
+small.appendChild(img)
+
+})
+
+document.querySelectorAll(".grid-cell").forEach((cell,index)=>{
+
+cell.onclick=()=>{
+
+if(!selected) return
+if(matched[index]) return
+
+if(selected===cell.dataset.src){
+
+cell.style.background="green"
+cell.classList.remove("wrong")
+cell.classList.add("correct")
+score++
+matched[index]=true
+
+if(score===total){
+alert("Level Complete")
+finishLevel("completed")
+}
+
+}else{
+
+cell.style.background="red"
+cell.classList.remove("correct")
+cell.classList.add("wrong")
+
+}
+
+document.getElementById("score").innerText="Score : "+score
+
+let percent=Math.round((score/total)*100)
+
+document.getElementById("progress").innerText=
+"Progress : "+percent+"%"
+
+}
+
+})
+
+}
+
+function setTimerUI(text, remaining, total){
+let textEl=document.getElementById("timerText")
+let fillEl=document.getElementById("timerFill")
+if(textEl) textEl.innerText=text
+if(fillEl && total>0){
+let width=Math.max(0,Math.min(100,(remaining/total)*100))
+fillEl.style.width=width+"%"
+}
+}
+
+/* REVEAL */
+
+function revealImages(){
+document.querySelectorAll(".grid-cell").forEach((cell,i)=>{
+
+let img=cell.querySelector("img")
+img.classList.remove("hidden")
+img.classList.add("reveal")
+
+let mark=document.createElement("div")
+mark.classList.add("mark")
+
+if(matched[i]){
+mark.innerHTML="✔"
+mark.classList.add("correct")
+}else{
+mark.innerHTML="✖"
+mark.classList.add("wrong")
+}
+
+cell.appendChild(mark)
+
+})
+
+}
+
+/* SAVE LEADERBOARD */
+
+function saveLeaderboard(){
+
+let progress=Math.round((score/total)*100)
+
+let board=JSON.parse(localStorage.getItem("leaderboard")) || []
+
+if(!currentEntryId){
+currentEntryId=Date.now()+"-"+Math.random().toString(16).slice(2)
+}
+
+let existingIndex=board.findIndex(p=>p.id===currentEntryId)
+
+let entry=existingIndex>=0 ? board[existingIndex] : {
+id:currentEntryId,
+name:player || "Player",
+levelScores:{},
+levelProgress:{},
+totalScore:0,
+totalProgress:0
+}
+
+if(!entry.levelScores) entry.levelScores={}
+if(!entry.levelProgress) entry.levelProgress={}
+
+entry.name=player || "Player"
+entry.levelScores[level]=score
+entry.levelProgress[level]=progress
+
+let scores=[1,2,3].map(lvl=>Number(entry.levelScores[lvl]||0))
+entry.totalScore=scores.reduce((a,b)=>a+b,0)
+entry.totalProgress=Math.round((entry.totalScore/totalPossibleScore)*100)
+
+if(existingIndex>=0){
+board[existingIndex]=entry
+}else{
+board.push(entry)
+}
+
+localStorage.setItem("leaderboard",JSON.stringify(board))
+
+renderLeaderboard()
+}
+
+function startLeaderboardEntry(){
+let board=JSON.parse(localStorage.getItem("leaderboard")) || []
+let existingIndex=board.findIndex(p=>p.id===currentEntryId)
+if(level===1 || !currentEntryId || existingIndex<0){
+currentEntryId=Date.now()+"-"+Math.random().toString(16).slice(2)
+board.push({
+id:currentEntryId,
+name:player || "Player",
+levelScores:{},
+levelProgress:{},
+totalScore:0,
+totalProgress:0
+})
+}else{
+board[existingIndex].name=player || "Player"
+}
+localStorage.setItem("leaderboard",JSON.stringify(board))
+renderLeaderboard()
+}
+
+function finishLevel(reason){
+if(levelCompleted) return
+levelCompleted=true
+clearInterval(matchTimer)
+revealImages()
+saveLeaderboard()
+
+if(level<maxLevel){
+document.getElementById("nextLevelBtn").style.display="inline-block"
+}else{
+showFinalLeaderboard()
+}
+
+document.getElementById("homeBtn").style.display="inline-block"
+}
+
+function goNextLevel(){
+startLevel(level+1)
+}
+
+function backToHome(){
+document.getElementById("game").style.display="none"
+document.getElementById("leaderboardOnly").style.display="none"
+document.getElementById("home").style.display="block"
+currentEntryId=null
+}
+
+/* OPEN LEADERBOARD */
+
+function showLeaderboard(){
+document.getElementById("leaderboardPanel").style.display="block"
+renderLeaderboard("board")
+}
+
+function showFinalLeaderboard(){
+document.getElementById("game").style.display="none"
+document.getElementById("leaderboardOnly").style.display="block"
+renderLeaderboard("boardFinal")
+}
+
+function renderLeaderboard(targetId){
+let board=JSON.parse(localStorage.getItem("leaderboard")) || []
+board.sort((a,b)=> (b.totalScore||0) - (a.totalScore||0) || (b.totalProgress||0)-(a.totalProgress||0))
+let html=""
+board.forEach((p,i)=>{
+let scoreVal=p.totalScore ?? p.score ?? 0
+let progressVal=p.totalProgress ?? p.progress ?? 0
+html+=`
+<tr>
+<td>${i+1}</td>
+<td>${p.name || "Player"}</td>
+${targetId==="boardFinal" ? `<td>All</td>` : ``}
+<td>${scoreVal}</td>
+<td>${progressVal}%</td>
+</tr>
+`
+})
+let tbody=document.getElementById(targetId)
+if(tbody){
+let colspan=targetId==="boardFinal" ? 5 : 4
+tbody.innerHTML=html || `<tr><td colspan="${colspan}" class="empty-state">No scores yet. Play a level to get on the board.</td></tr>`
+}
+}
+
+function resetLeaderboard(){
+if(!confirm("Reset the leaderboard? This will clear all entries.")) return
+localStorage.removeItem("leaderboard")
+currentEntryId=null
+renderLeaderboard("board")
+renderLeaderboard("boardFinal")
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Leaderboard</title>
+
+<style>
+
+:root{
+--ink:#0b1220;
+--muted:#7b8aa8;
+--primary:#1e64ff;
+--card:#ffffff;
+--shadow:0 18px 45px rgba(4,10,24,0.22);
+}
+
+body{
+font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;
+text-align:center;
+margin:0;
+background:linear-gradient(135deg,#0b1d3a,#122a55);
+color:#eef4ff;
+}
+
+.wrap{
+max-width:900px;
+margin:30px auto;
+padding:20px;
+}
+
+.card{
+background:linear-gradient(160deg,rgba(255,255,255,0.18),rgba(255,255,255,0.08));
+border-radius:22px;
+box-shadow:var(--shadow);
+padding:24px 20px;
+backdrop-filter:blur(6px);
+border:1px solid rgba(255,255,255,0.18);
+}
+
+.table-wrap{
+background:#ffffff;
+border-radius:16px;
+overflow:hidden;
+border:1px solid rgba(7,20,48,0.15);
+box-shadow:0 12px 30px rgba(4,10,24,0.15);
+margin-top:14px;
+}
+
+table{
+margin:auto;
+border-collapse:collapse;
+width:100%;
+color:#0b1220;
+font-size:16px;
+}
+
+th,td{
+border-bottom:1px solid #e6e9f0;
+padding:12px 12px;
+}
+
+th{
+background:linear-gradient(135deg,var(--primary),#37a2ff);
+color:white;
+text-align:left;
+}
+
+tr:nth-child(even){
+background:#f5f7fb;
+}
+
+.subtitle{
+color:#c6d6f2;
+margin:6px 0 18px;
+}
+
+.empty-state{
+color:#0b1220;
+padding:16px 12px;
+text-align:center;
+background:#ffffff;
+}
+
+button{
+background:linear-gradient(135deg,var(--primary),#37a2ff);
+border:none;
+color:white;
+padding:10px 18px;
+font-size:14px;
+border-radius:8px;
+cursor:pointer;
+margin-top:14px;
+}
+
+.action-row{
+display:flex;
+justify-content:center;
+gap:10px;
+margin-top:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="wrap">
+<div class="card">
+<h1>Leaderboard</h1>
+<div class="subtitle">Top memory performers</div>
+<div class="action-row">
+<button onclick="resetLeaderboard()">Reset Leaderboard</button>
+</div>
+
+<div class="table-wrap">
+<table>
+
+<tr>
+<th>Rank</th>
+<th>Name</th>
+<th>Level</th>
+<th>Score</th>
+<th>Progress %</th>
+</tr>
+
+<tbody id="board"></tbody>
+
+</table>
+</div>
+</div>
+</div>
+
+<script>
+
+function renderBoard(){
+let board = JSON.parse(localStorage.getItem("leaderboard")) || []
+board.sort((a,b)=>b.progress - a.progress)
+let html=""
+board.forEach((p,i)=>{
+let scoreVal=p.totalScore ?? p.score ?? 0
+let progressVal=p.totalProgress ?? p.progress ?? 0
+html+=`
+<tr>
+<td>${i+1}</td>
+<td>${p.name || "Player"}</td>
+<td>All</td>
+<td>${scoreVal}</td>
+<td>${progressVal}%</td>
+</tr>
+`
+})
+let tbody=document.getElementById("board")
+if(tbody){
+tbody.innerHTML=html || `<tr><td colspan="5" class="empty-state">No scores yet. Play a level to get on the board.</td></tr>`
+}
+}
+
+renderBoard()
+
+function resetLeaderboard(){
+if(!confirm("Reset the leaderboard? This will clear all entries.")) return
+localStorage.removeItem("leaderboard")
+renderBoard()
+}
+
+</script>
+
+</body>
+</html>
